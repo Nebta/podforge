@@ -235,6 +235,25 @@ async def get_podcast(
     )
 
 
+@app.get("/api/podcasts")
+async def list_podcasts(
+    user: dict = Depends(get_current_user),
+):
+    """List all previously generated podcasts."""
+    if not storage_service:
+        raise HTTPException(status_code=503, detail="Storage service not configured")
+
+    podcasts = storage_service.list_all()
+
+    # Add fresh stream/download URLs
+    for pod in podcasts:
+        pod["stream_url"] = storage_service.get_stream_url(pod["blob_name"])
+        pod["download_url"] = storage_service.get_download_url(pod["blob_name"])
+        del pod["blob_name"]
+
+    return {"podcasts": podcasts}
+
+
 @app.get("/api/config")
 async def get_config():
     """Return public configuration for the frontend (auth settings)."""

@@ -324,6 +324,81 @@ body {
     flex-wrap: wrap;
 }
 
+/* === Library === */
+.library-section {
+    margin-top: 3rem;
+}
+
+.library-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+
+.library-header h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.library-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.library-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--transition);
+    cursor: pointer;
+}
+
+.library-item:hover {
+    border-color: rgba(108, 92, 231, 0.4);
+}
+
+.library-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.library-item-title {
+    font-weight: 500;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.library-item-meta {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+}
+
+.library-item-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+}
+
+.text-muted {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.library-empty {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-muted);
+}
+
 /* === Footer === */
 .footer {
     text-align: center;

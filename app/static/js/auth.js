@@ -159,6 +159,7 @@ function showApp(user) {
     document.getElementById("auth-banner").classList.add("hidden");
     document.getElementById("app").classList.remove("hidden");
     document.getElementById("user-name").textContent = user.name || user.username;
+    if (typeof loadLibrary === "function") loadLibrary();
 }
 
 // Initialize on page load

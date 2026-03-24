@@ -108,6 +108,24 @@ class BlobStorageService:
             "content_type": properties.content_settings.content_type,
         }
 
+    def list_all(self) -> list[dict]:
+        """List all stored podcasts with metadata."""
+        blobs = self.container_client.list_blobs(include=["metadata"])
+        podcasts = []
+        for blob in blobs:
+            meta = blob.metadata or {}
+            podcasts.append({
+                "podcast_id": blob.name.replace(".mp3", ""),
+                "blob_name": blob.name,
+                "title": meta.get("title", "Untitled"),
+                "source_url": meta.get("source_url", ""),
+                "created_at": meta.get("created_at", ""),
+                "size_bytes": blob.size,
+            })
+        # Sort newest first
+        podcasts.sort(key=lambda p: p["created_at"], reverse=True)
+        return podcasts
+
     def delete(self, blob_name: str) -> None:
         """Delete a podcast from storage."""
         blob_client = self.container_client.get_blob_client(blob_name)

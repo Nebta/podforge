@@ -56,6 +56,7 @@ async function handleConvert(event) {
 
         const data = await response.json();
         showPlayer(data);
+        loadLibrary();
     } catch (err) {
         showError(err.message || "An unexpected error occurred");
     } finally {
@@ -177,3 +178,81 @@ function sanitizeFilename(name) {
         .substring(0, 100)
         .toLowerCase();
 }
+
+// === Library ===
+
+async function loadLibrary() {
+    const list = document.getElementById("library-list");
+    list.innerHTML = '<p class="text-muted">Loading...</p>';
+
+    try {
+        const response = await apiCall("/api/podcasts");
+        if (!response.ok) throw new Error("Failed to load library");
+
+        const data = await response.json();
+        const podcasts = data.podcasts;
+
+        if (!podcasts || podcasts.length === 0) {
+            list.innerHTML = '<div class="library-empty">No podcasts yet. Convert your first article above!</div>';
+            return;
+        }
+
+        list.innerHTML = podcasts.map(pod => {
+            const date = pod.created_at ? new Date(pod.created_at).toLocaleDateString() : "";
+            const size = pod.size_bytes ? `${(pod.size_bytes / 1024 / 1024).toFixed(1)} MB` : "";
+            const meta = [date, size].filter(Boolean).join(" · ");
+
+            return `
+                <div class="library-item" onclick="playFromLibrary('${escapeAttr(pod.stream_url)}', '${escapeAttr(pod.title)}', '${escapeAttr(pod.download_url)}')">
+                    <div class="library-item-info">
+                        <div class="library-item-title" title="${escapeAttr(pod.title)}">${escapeHtml(pod.title)}</div>
+                        <div class="library-item-meta">${meta}</div>
+                    </div>
+                    <div class="library-item-actions">
+                        <a href="${escapeAttr(pod.download_url)}" class="btn btn-ghost btn-sm" download onclick="event.stopPropagation()">⬇️</a>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    } catch (err) {
+        list.innerHTML = '<p class="text-muted">Could not load library.</p>';
+        console.error("Library error:", err);
+    }
+}
+
+function playFromLibrary(streamUrl, title, downloadUrl) {
+    DOM.podcastTitle().textContent = title;
+    DOM.podcastLang().textContent = "";
+    DOM.podcastCached().classList.add("hidden");
+
+    const player = DOM.audioPlayer();
+    player.src = streamUrl;
+    player.load();
+
+    DOM.btnDownload().href = downloadUrl;
+    DOM.btnDownload().download = `${sanitizeFilename(title)}.mp3`;
+
+    DOM.playerSection().classList.remove("hidden");
+    DOM.playerSection().scrollIntoView({ behavior: "smooth", block: "center" });
+    player.play().catch(() => {});
+}
+
+function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+function escapeAttr(str) {
+    return str.replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+}
+
+// Load library on app init
+document.addEventListener("DOMContentLoaded", () => {
+    // Small delay to let auth complete first
+    setTimeout(() => {
+        if (!document.getElementById("app").classList.contains("hidden")) {
+            loadLibrary();
+        }
+    }, 1500);
+});
