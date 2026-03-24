@@ -1,0 +1,15 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+gunicorn==23.0.0
+python-dotenv==1.0.1
+newspaper3k==0.2.8
+beautifulsoup4==4.12.3
+lxml==5.3.0
+azure-cognitiveservices-speech==1.42.0
+azure-storage-blob==12.24.0
+msal==1.31.1
+pyjwt[crypto]==2.10.1
+requests==2.32.3
+python-multipart==0.0.20
+langdetect==1.0.9
+hashlib-additional==1.0.1

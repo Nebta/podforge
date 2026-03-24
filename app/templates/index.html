@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PodForge — Blog to Podcast</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+</head>
+<body>
+    <!-- Auth Banner -->
+    <div id="auth-banner" class="auth-banner hidden">
+        <div class="auth-content">
+            <h1>🎙️ PodForge</h1>
+            <p>Convert blog articles into podcasts</p>
+            <button id="btn-login" class="btn btn-primary btn-large" onclick="signIn()">
+                Sign in with Microsoft
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="hidden">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1>🎙️ PodForge</h1>
+            </div>
+            <div class="header-right">
+                <span id="user-name" class="user-name"></span>
+                <button class="btn btn-ghost" onclick="signOut()">Sign out</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Convert Section -->
+            <section class="convert-section">
+                <h2>Paste a blog article URL</h2>
+                <p class="subtitle">We'll extract the text and convert it into a listenable podcast using Azure AI voices.</p>
+                
+                <form id="convert-form" class="convert-form" onsubmit="handleConvert(event)">
+                    <div class="input-group">
+                        <input 
+                            type="url" 
+                            id="url-input" 
+                            placeholder="https://example.com/blog/my-article" 
+                            required
+                            autocomplete="url"
+                        >
+                        <button type="submit" id="btn-convert" class="btn btn-primary">
+                            <span class="btn-text">Convert to Podcast</span>
+                            <span class="btn-loading hidden">
+                                <span class="spinner"></span>
+                                Converting...
+                            </span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Progress -->
+                <div id="progress" class="progress hidden">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p class="progress-text" id="progress-text">Extracting article...</p>
+                </div>
+
+                <!-- Error -->
+                <div id="error" class="error hidden">
+                    <span class="error-icon">⚠️</span>
+                    <span id="error-text"></span>
+                    <button class="btn btn-ghost btn-sm" onclick="clearError()">Dismiss</button>
+                </div>
+            </section>
+
+            <!-- Player Section -->
+            <section id="player-section" class="player-section hidden">
+                <div class="player-card">
+                    <div class="player-info">
+                        <h3 id="podcast-title" class="podcast-title"></h3>
+                        <div class="podcast-meta">
+                            <span id="podcast-lang" class="badge"></span>
+                            <span id="podcast-cached" class="badge badge-secondary hidden">Cached</span>
+                        </div>
+                    </div>
+
+                    <audio id="audio-player" controls preload="auto" class="audio-player">
+                        Your browser does not support the audio element.
+                    </audio>
+
+                    <div class="player-actions">
+                        <a id="btn-download" class="btn btn-secondary" download>
+                            ⬇️ Download MP3
+                        </a>
+                        <button class="btn btn-ghost" onclick="resetPlayer()">
+                            🔄 Convert another
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>PodForge — Powered by Azure AI Speech Services</p>
+        </footer>
+    </div>
+
+    <!-- MSAL -->
+    <script src="https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js"></script>
+    <script>
+        // Config injected from server
+        const APP_CONFIG = {
+            clientId: "{{ client_id }}",
+            tenantId: "{{ tenant_id }}",
+            appUrl: "{{ app_url }}",
+        };
+    </script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
