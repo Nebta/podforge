@@ -49,10 +49,23 @@ def validate_token(token: str) -> dict:
     try:
         signing_key = _get_signing_key(token)
 
+        # Log token claims for debugging (without signature verification first)
+        try:
+            unverified = jwt.decode(token, options={"verify_signature": False})
+            logger.info(f"Token claims - aud: {unverified.get('aud')}, iss: {unverified.get('iss')}, ver: {unverified.get('ver')}")
+        except Exception as e:
+            logger.warning(f"Could not decode unverified token: {e}")
+
         # Accept both api://{clientId} and {clientId} as valid audiences
         valid_audiences = [
             settings.client_id,
             f"api://{settings.client_id}",
+        ]
+
+        # v1 and v2 issuers
+        valid_issuers = [
+            f"https://login.microsoftonline.com/{settings.tenant_id}/v2.0",
+            f"https://sts.windows.net/{settings.tenant_id}/",
         ]
 
         claims = jwt.decode(
@@ -60,7 +73,7 @@ def validate_token(token: str) -> dict:
             signing_key,
             algorithms=["RS256"],
             audience=valid_audiences,
-            issuer=f"https://login.microsoftonline.com/{settings.tenant_id}/v2.0",
+            issuer=valid_issuers,
             options={"verify_exp": True},
         )
 
