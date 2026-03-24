@@ -49,11 +49,17 @@ def validate_token(token: str) -> dict:
     try:
         signing_key = _get_signing_key(token)
 
+        # Accept both api://{clientId} and {clientId} as valid audiences
+        valid_audiences = [
+            settings.client_id,
+            f"api://{settings.client_id}",
+        ]
+
         claims = jwt.decode(
             token,
             signing_key,
             algorithms=["RS256"],
-            audience=settings.client_id,
+            audience=valid_audiences,
             issuer=f"https://login.microsoftonline.com/{settings.tenant_id}/v2.0",
             options={"verify_exp": True},
         )
