@@ -26,8 +26,8 @@ class Settings:
     app_url: str = os.getenv("APP_URL", "http://localhost:8000")
 
     # TTS voices
-    voice_en: str = "en-US-AndrewMultilingualNeural"
-    voice_de: str = "de-DE-ConradNeural"
+    voice_en: str = "en-US-AvaMultilingualNeural"
+    voice_de: str = "de-DE-KatjaNeural"
 
     def __post_init__(self):
         self.authority = f"https://login.microsoftonline.com/{self.tenant_id}"
