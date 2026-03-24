@@ -44,13 +44,17 @@ class BlobStorageService:
         """Upload audio to blob storage and return the blob name."""
         blob_client = self.container_client.get_blob_client(blob_name)
 
+        # Blob metadata must be ASCII-safe
+        safe_title = title[:256].encode("ascii", errors="replace").decode("ascii")
+        safe_url = source_url[:1024].encode("ascii", errors="replace").decode("ascii")
+
         blob_client.upload_blob(
             audio_data,
             overwrite=True,
             content_settings=ContentSettings(content_type="audio/mpeg"),
             metadata={
-                "title": title[:256],
-                "source_url": source_url[:1024],
+                "title": safe_title,
+                "source_url": safe_url,
                 "created_at": datetime.now(timezone.utc).isoformat(),
             },
         )
