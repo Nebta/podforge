@@ -399,6 +399,14 @@ body {
     color: var(--text-muted);
 }
 
+.btn-danger {
+    color: var(--error);
+}
+
+.btn-danger:hover {
+    background: var(--error-bg);
+}
+
 /* === Footer === */
 .footer {
     text-align: center;

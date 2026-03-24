@@ -235,6 +235,24 @@ async def get_podcast(
     )
 
 
+@app.delete("/api/podcast/{podcast_id}")
+async def delete_podcast(
+    podcast_id: str,
+    user: dict = Depends(get_current_user),
+):
+    """Delete a podcast from storage."""
+    if not storage_service:
+        raise HTTPException(status_code=503, detail="Storage service not configured")
+
+    blob_name = f"{podcast_id}.mp3"
+
+    if not storage_service.exists(blob_name):
+        raise HTTPException(status_code=404, detail="Podcast not found")
+
+    storage_service.delete(blob_name)
+    return {"deleted": True, "podcast_id": podcast_id}
+
+
 @app.get("/api/podcasts")
 async def list_podcasts(
     user: dict = Depends(get_current_user),

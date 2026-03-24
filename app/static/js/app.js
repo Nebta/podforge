@@ -210,6 +210,7 @@ async function loadLibrary() {
                     </div>
                     <div class="library-item-actions">
                         <a href="${escapeAttr(pod.download_url)}" class="btn btn-ghost btn-sm" download onclick="event.stopPropagation()">⬇️</a>
+                        <button class="btn btn-ghost btn-sm btn-danger" onclick="event.stopPropagation(); deletePodcast('${escapeAttr(pod.podcast_id)}', this)">🗑️</button>
                     </div>
                 </div>
             `;
@@ -235,6 +236,28 @@ function playFromLibrary(streamUrl, title, downloadUrl) {
     DOM.playerSection().classList.remove("hidden");
     DOM.playerSection().scrollIntoView({ behavior: "smooth", block: "center" });
     player.play().catch(() => {});
+}
+
+async function deletePodcast(podcastId, btn) {
+    if (!confirm("Delete this podcast?")) return;
+
+    const item = btn.closest(".library-item");
+    item.style.opacity = "0.4";
+
+    try {
+        const response = await apiCall(`/api/podcast/${podcastId}`, { method: "DELETE" });
+        if (!response.ok) throw new Error("Delete failed");
+        item.remove();
+
+        // Show empty state if no items left
+        const list = document.getElementById("library-list");
+        if (!list.querySelector(".library-item")) {
+            list.innerHTML = '<div class="library-empty">No podcasts yet. Convert your first article above!</div>';
+        }
+    } catch (err) {
+        item.style.opacity = "1";
+        console.error("Delete error:", err);
+    }
 }
 
 function escapeHtml(str) {
